@@ -139,7 +139,7 @@ export default function FacadeHeader() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl px-6">
-        <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.3em] text-[#0B3B38]">— Salle de lecture publique • Est. 1 Septembre 2024 —</p>
+        <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.3em] text-[#0B3B38]">— Public Reading Room • Est. 1 September 2024 —</p>
         <h1
           className="my-4 inline-block select-none font-serif text-5xl font-black uppercase tracking-tight text-[#F6EEDD] sm:text-7xl md:text-8xl"
           style={{ WebkitTextStroke: '2.5px #1A1A1E', textShadow: '3px 3px 0 #1A1A1E, 6px 6px 0 #FF5722, 7px 7px 0 #1A1A1E' }}

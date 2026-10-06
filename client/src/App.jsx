@@ -12,9 +12,9 @@ const mono = 'font-mono uppercase tracking-widest';
 const tag = `text-[10px] ${mono} font-bold text-[#FF5722]`;
 
 const WINDOWS = [
-  ['v-monuments.jpg', 'Fenêtre I', 'Town Hall Colonnade', 'Neoclassical stone steps at dawn'],
-  ['v-libraries.jpg', 'Fenêtre II', 'David Sassoon Hall', 'Teakwood rafters & brass reading lamps'],
-  ['v-beaches.jpg', 'Fenêtre III', 'The Arabian Sea Shore', 'Reading open against the morning tide'],
+  ['v-monuments.jpg', 'Window I', 'Town Hall Colonnade', 'Neoclassical stone steps at dawn'],
+  ['v-libraries.jpg', 'Window II', 'David Sassoon Hall', 'Teakwood rafters & brass reading lamps'],
+  ['v-beaches.jpg', 'Window III', 'The Arabian Sea Shore', 'Reading open against the morning tide'],
 ];
 const PROTOCOL = [
   ['08:00 SHARP', 'You arrive and the talking stops', 'People come in from Vasai and Dombivli, an hour and a half each way, to sit somewhere quietly with a book.'],
@@ -54,14 +54,14 @@ export default function App() {
       <div className="sticky top-0 z-[70] flex flex-col items-center justify-between gap-2 border-b-2 border-[#2B1A10] bg-[#E6D3A8] px-6 py-2 font-mono text-[11px] tracking-wider text-stone-800 sm:flex-row">
         <div className="hidden flex-wrap items-center gap-2 sm:flex">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#FF5722]" />
-          <b className="uppercase text-[#2B1A10]">Gazette Officielle</b>
+          <b className="uppercase text-[#2B1A10]">Official Bulletin</b>
           <span className="text-stone-400">|</span>
           <span>NCPA Literature Festival • Saturday 24 & Sunday 25 October • 08:00 AM</span>
         </div>
         <div className="flex items-center gap-4 text-[10px] font-bold uppercase text-[#6B4A30]">
           <ThemeToggle theme={theme} setTheme={setTheme} />
           <span className="hidden lg:inline">Churchgate • South Bombay</span>
-          <a href="#card" className="text-[#FF5722] underline underline-offset-2">Guichet Ouvert →</a>
+          <a href="#card" className="text-[#FF5722] underline underline-offset-2">Ticket Window Open →</a>
         </div>
       </div>
 
@@ -75,8 +75,8 @@ export default function App() {
         <Shelves />
         <div className="mx-auto max-w-5xl">
           <div className="mb-8 flex flex-wrap justify-between gap-2 border-b-2 border-stone-400 pb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-[#8A6342]">
-            <span>Premier étage • The upper reading saloons</span>
-            <span className="font-bold text-[#FF5722]">Silence total: 00 dB</span>
+            <span>First floor • The upper reading saloons</span>
+            <span className="font-bold text-[#FF5722]">Total silence: 00 dB</span>
             <span>Capacity: 2,000+ readers</span>
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -105,7 +105,7 @@ export default function App() {
         <div className="mx-auto grid max-w-5xl grid-cols-1 items-start gap-8 lg:grid-cols-12">
           <div className="relative border-4 border-[#2B1A10] bg-[#FFF9EC] shadow-[6px_6px_0_#2B1A10] p-6 lg:col-span-6">
             <div className={`mb-6 flex justify-between border-b-2 border-[#2B1A10] pb-3 text-[10px] text-[#6B4A30] ${mono}`}>
-              <b className="text-[#FF5722]">Affiche No. 01</b><span>Churchgate • Manifeste</span>
+              <b className="text-[#FF5722]">Poster No. 01</b><span>Churchgate • Manifesto</span>
             </div>
             <div className={`mb-2 text-[11px] tracking-[0.2em] text-[#8A6342] ${mono}`}>India’s largest reading club</div>
             <h2 className="mb-6 font-serif text-4xl font-normal leading-[1.02] text-[#2B1A10] sm:text-5xl">
@@ -124,7 +124,7 @@ export default function App() {
 
           <div className="relative border-4 border-[#2B1A10] bg-[#FFF9EC] shadow-[6px_6px_0_#2B1A10] p-3 lg:col-span-6">
             <div className={`mb-3 flex justify-between border-b-2 border-[#2B1A10] px-1 pb-2 text-[10px] text-[#6B4A30] ${mono}`}>
-              <b className="text-[#FF5722]">Documentation officielle</b><span>Octobre 2026</span>
+              <b className="text-[#FF5722]">Official documentation</b><span>October 2026</span>
             </div>
             <div className="overflow-hidden border-2 border-[#2B1A10]">
               <img src={IMG + 'hero.jpg'} alt="Hundreds of readers" className="h-auto w-full object-cover" />
@@ -145,7 +145,7 @@ export default function App() {
       <section id="card" className="relative border-b-4 border-[#2B1A10] bg-[#E6D5B3] px-6 py-20">
         <div className="mx-auto max-w-5xl">
           <div className="mb-10 text-center">
-            <div className="mb-3 inline-block border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] px-6 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.25em]">✦ Guichet des lecteurs • Entrée libre ✦</div>
+            <div className="mb-3 inline-block border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] px-6 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.25em]">✦ Readers' window • Free entry ✦</div>
             <h3 className="font-serif text-4xl font-normal text-[#2B1A10] sm:text-5xl">The Reader’s Registration Window</h3>
             <p className="mt-2 font-serif text-base text-[#6B4A30]">A physical card, handed over at your first sitting, stamped in ink every morning you turn up.</p>
           </div>
@@ -165,7 +165,7 @@ export default function App() {
       <section id="morning" className="relative border-b-4 border-[#2B1A10] bg-[#F6EEDD] px-6 py-20">
         <Shelves />
         <div className="mx-auto max-w-5xl">
-          <Heading kicker="Horaire de la matinée" title="A Sunday, hour by hour" right="Règlement de silence" />
+          <Heading kicker="Morning schedule" title="A Sunday, hour by hour" right="Rules of silence" />
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {PROTOCOL.map(([time, title, body]) => (
               <div key={time} className="border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-6">
@@ -189,7 +189,7 @@ export default function App() {
               <div className="pt-2 text-center font-mono text-[10px] uppercase text-[#8A6342]">Pritesh Singh • Gargi Sandu • Shantanu Naidu</div>
             </div>
             <div className="space-y-6 lg:col-span-7">
-              <div className={`${tag} tracking-[0.2em]`}>Les fondateurs</div>
+              <div className={`${tag} tracking-[0.2em]`}>The founders</div>
               <h3 className="font-serif text-3xl font-normal text-[#2B1A10] sm:text-4xl">Three people started Mumbai Bookies on 1 September 2024.</h3>
               <p className="font-serif text-lg font-light leading-relaxed text-[#5A3D26]">With a single sitting in a park and no particular expectation of what would follow. It has not stopped since. It runs on volunteers, donated books, and people willing to hand over their keys for a morning.</p>
               <div className="flex flex-wrap gap-6 border-t-2 border-stone-200 pt-4 font-serif text-xl font-medium">
@@ -206,7 +206,7 @@ export default function App() {
         <Shelves />
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto mb-16 max-w-3xl space-y-3 text-center">
-            <div className={`${tag} tracking-[0.25em]`}>La ligne des lecteurs</div>
+            <div className={`${tag} tracking-[0.25em]`}>The readers' line</div>
             <blockquote className="font-serif text-4xl font-normal italic leading-tight tracking-tight text-[#2B1A10] sm:text-5xl">“Bombay is reading again, and it is doing it without saying a word.”</blockquote>
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -223,7 +223,7 @@ export default function App() {
       {/* Press & stats on the pavement */}
       <section id="places" className="relative border-b-4 border-[#2B1A10] bg-[#DCCBA4] px-6 py-20">
         <div className="mx-auto max-w-5xl">
-          <Heading kicker="Les journaux sur le trottoir" title="The Press Pile & The 7,000 Book Drive" right="Cobblestone archives" />
+          <Heading kicker="Newspapers on the pavement" title="The Press Pile & The 7,000 Book Drive" right="Cobblestone archives" />
           <div className="mb-12 grid grid-cols-2 gap-6 border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-6 md:grid-cols-4">
             {STATS.map(([n, l, hot]) => (
               <div key={n}>
@@ -234,10 +234,10 @@ export default function App() {
           </div>
           <div className="divide-y-2 divide-[#2B1A10] border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10]">
             {PRESS.map(([title, outlet, img]) => (
-              <div key={img} className="flex flex-col gap-2 p-4 transition-colors hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div key={img} className="flex flex-col gap-3 p-4 transition-colors hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="flex items-center gap-4">
-                  <div className="h-12 w-14 shrink-0 overflow-hidden border-2 border-[#2B1A10] bg-[#F3E7CC]"><img src={IMG + img} alt="Press" className="h-full w-full object-cover" /></div>
-                  <h5 className="font-serif text-base font-medium sm:text-lg">{title}</h5>
+                  <div className="h-20 w-28 shrink-0 overflow-hidden border-2 sm:h-28 sm:w-48 border-[#2B1A10] bg-[#F3E7CC]"><img src={IMG + img} alt="Press" className="h-full w-full object-cover" /></div>
+                  <h5 className="font-serif text-base font-medium sm:text-xl">{title}</h5>
                 </div>
                 <span className="shrink-0 font-mono text-[11px] font-bold text-[#FF5722]">{outlet}</span>
               </div>
@@ -254,8 +254,8 @@ export default function App() {
           <p className="max-w-md leading-relaxed">Mumbai Bookies was started by Shantanu Naidu with Gargi Sandu and Pritesh Singh. It runs on volunteers, donated books, and people willing to hand over their keys for a morning.</p>
           <div className="flex items-center gap-6 font-bold uppercase tracking-wider text-[#2B1A10]">
             <a href="https://instagram.com/mumbaibookies" target="_blank" rel="noreferrer" className="hover:text-[#FF5722]">Instagram</a>
-            <a href="#card" className="hover:text-[#FF5722]">Guichet / Pass</a>
-            <a href="#places" className="hover:text-[#FF5722]">Salons</a>
+            <a href="#card" className="hover:text-[#FF5722]">Ticket window / Pass</a>
+            <a href="#places" className="hover:text-[#FF5722]">Places</a>
           </div>
         </div>
       </footer>
