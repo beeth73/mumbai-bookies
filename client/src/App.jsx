@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import LibraryCardMachine from './components/LibraryCardMachine';
 import { PaperGrain, Shelves, Folio } from './components/BookWorld';
 import { ThemeStyles, ThemeToggle } from './components/ThemeEngine';
+import { SiteNav, NcpaSection, AboutIntro, SchoolsSection, CitiesSection, RegisterSection } from './components/Sections';
 import Lightbox from './components/Lightbox';
 import FacadeHeader from './components/FacadeHeader';
 import StreetBookstalls, { BookStack, PaperbackRow, SilencePlacard } from './components/StreetBookstalls';
@@ -11,25 +12,21 @@ const IMG = 'https://bookiesindia.org/images/';
 const mono = 'font-mono uppercase tracking-widest';
 const tag = `text-[10px] ${mono} font-bold text-[#FF5722]`;
 
-const WINDOWS = [
-  ['v-monuments.jpg', 'Window I', 'Town Hall Colonnade', 'Neoclassical stone steps at dawn'],
-  ['v-libraries.jpg', 'Window II', 'David Sassoon Hall', 'Teakwood rafters & brass reading lamps'],
-  ['v-beaches.jpg', 'Window III', 'The Arabian Sea Shore', 'Reading open against the morning tide'],
-];
+const WINDOWS = [["v-parks.jpg", "Window I", "Parks", "Where all of this started. South Bombay green at eight in the morning, while the traffic is still thinking about it."], ["v-libraries.jpg", "Window II", "Old libraries", "Rooms built a century ago for exactly this, and they have been waiting a long time for a morning like it."], ["v-factories.jpg", "Window III", "Factories", "Mill floors that spent decades under noise, handed over to a few thousand people who came to make none."], ["v-beaches.jpg", "Window IV", "Beaches", "Books held open against the wind while the tide goes out, which is harder than it sounds and worth every minute."], ["v-churches.jpg", "Window V", "Churches", "Buildings raised around silence, lending their silence out to a few thousand strangers who came looking for some of their own."], ["v-monuments.jpg", "Window VI", "Heritage monuments", "The landmarks everybody photographs from outside, opened up for a morning where nothing happens at all."]];
 const PROTOCOL = [
   ['08:00 SHARP', 'You arrive and the talking stops', 'People come in from Vasai and Dombivli, an hour and a half each way, to sit somewhere quietly with a book.'],
   ['08:00 TO 10:00', 'Two hours', 'Phones face down, spines cracked open, a room full of strangers all travelling somewhere separately.'],
   ['10:00', 'Card stamped, tea poured', 'The silence lifts and the place fills with voices, recommendations changing hands, and the slow discovery of who has been sitting six feet away all morning.'],
   ['ALL WEEK', 'It carries on', 'The groups keep going between sittings, mostly about what people just finished and what they are about to start.'],
 ];
-const STATS = [['145K', 'Instagram Followers'], ['1,000+', 'Readers on Mumbai Rolls'], ['7,000+', 'Books to School Libraries', true], ['3 Hubs', 'Mumbai • Pune • Bengaluru']];
+const STATS = [['145K', 'Followers on Instagram, where every sitting is announced.'], ['1,000+', 'Readers on the Mumbai rolls, up from a single weekly sitting.'], ['7,000+', 'Books collected and passed on to school libraries.', true], ['3 Hubs', 'Cities running their own sittings, with four more opening.']];
 const PRESS = [
   ['Mumbai Bookies took the sitting to Tata Garden as an official Mumbai LitFest session', 'Literature Live!, Nov 2025', 'p1.jpg'],
   ['Beach Bookies: the club moved a whole morning of silent reading onto the sand', 'Curly Tales', 'p2.jpg'],
   ['A thousand Mumbai readers and 7,000 books donated on to school libraries', 'Malayala Manorama', 'p3.jpg'],
   ['Why the club exists: reviving the reading habit against a collapsing attention span', 'The CSR Journal', 'p4.jpg'],
 ];
-const MOSAIC = ['m-anchor', ...Array.from({ length: 15 }, (_, i) => `m${String(i + 1).padStart(2, '0')}`)];
+const MOSAIC = ['m-anchor', ...Array.from({ length: 20 }, (_, i) => `m${String(i + 1).padStart(2, '0')}`)];
 
 const Rivets = ({ s = 'w-1.5 h-1.5', o = '1.5' }) =>
   ['top-1.5 left-1.5', 'top-1.5 right-1.5', 'bottom-1.5 left-1.5', 'bottom-1.5 right-1.5'].map((p) => (
@@ -50,13 +47,14 @@ export default function App() {
   const [theme, setTheme] = useState('bw');
   return (
     <div data-theme={theme} className="relative min-h-screen overflow-x-clip bg-[#F1E6D2] font-sans text-[#1A1A1E] antialiased selection:bg-[#FF5722] selection:text-white">
-      {/* Bulletin ticker */}
-      <div className="sticky top-0 z-[70] flex flex-col items-center justify-between gap-2 border-b-2 border-[#2B1A10] bg-[#E6D3A8] px-6 py-2 font-mono text-[11px] tracking-wider text-stone-800 sm:flex-row">
+      {/* Bulletin ticker + nav */}
+      <div className="sticky top-0 z-[70]">
+      <div className="relative flex flex-col items-center justify-between gap-2 border-b-2 border-[#2B1A10] bg-[#E6D3A8] px-6 py-2 font-mono text-[11px] tracking-wider text-stone-800 sm:flex-row">
         <div className="hidden flex-wrap items-center gap-2 sm:flex">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#FF5722]" />
           <b className="uppercase text-[#2B1A10]">Official Bulletin</b>
           <span className="text-stone-400">|</span>
-          <span>NCPA Literature Festival • Saturday 24 & Sunday 25 October • 08:00 AM</span>
+          <span>NCPA Literature Festival • Saturday 24 & Sunday 25 October • 8 to 10 in the morning</span>
         </div>
         <div className="flex items-center gap-4 text-[10px] font-bold uppercase text-[#6B4A30]">
           <ThemeToggle theme={theme} setTheme={setTheme} />
@@ -65,13 +63,17 @@ export default function App() {
         </div>
       </div>
 
+      <SiteNav />
+      </div>
       <ThemeStyles />
       <PaperGrain />
       <Lightbox />
       <FacadeHeader />
 
+      <NcpaSection />
+
       {/* Upper facade */}
-      <section className="relative border-b-4 border-[#2B1A10] bg-[#EFE2C8] px-6 py-12">
+      <section id="places" className="relative border-b-4 border-[#2B1A10] bg-[#EFE2C8] px-6 py-12">
         <Shelves />
         <div className="mx-auto max-w-5xl">
           <div className="mb-8 flex flex-wrap justify-between gap-2 border-b-2 border-stone-400 pb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-[#8A6342]">
@@ -79,7 +81,12 @@ export default function App() {
             <span className="font-bold text-[#FF5722]">Total silence: 00 dB</span>
             <span>Capacity: 2,000+ readers</span>
           </div>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mx-auto mb-10 max-w-3xl space-y-3 text-center">
+            <div className={`${tag} tracking-[0.2em]`}>Where we actually sit</div>
+            <h2 className="font-serif text-3xl text-[#2B1A10] sm:text-4xl">The city keeps opening its doors</h2>
+            <p className="font-serif text-lg font-light leading-relaxed text-[#5A3D26]">There has never been a regular spot and there never will be. Every Sunday we borrow a room the city walks past without looking, or a stretch of sand at low tide, and for two hours it belongs to whoever turned up carrying a book.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {WINDOWS.map(([f, k, t, d]) => (
               <figure key={f} className="border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-2">
                 <div className="h-64 overflow-hidden rounded-t-[70px] border-2 border-[#2B1A10] bg-[#F3E7CC]">
@@ -93,6 +100,7 @@ export default function App() {
               </figure>
             ))}
           </div>
+          <p className="mx-auto mt-10 max-w-3xl text-center font-serif text-base font-light leading-relaxed text-[#5A3D26]">Each venue is arranged with whoever holds the keys, one conversation at a time, and most of them have never lent the place out for anything remotely like this. There is no ticket to buy. There is a list, and you get on it by asking.</p>
           <div className="mt-8 flex justify-around border-y-2 border-[#2B1A10] py-1.5 opacity-80" aria-hidden="true">
             {Array.from({ length: 16 }).map((_, i) => <span key={i} className="font-serif text-xs">✦</span>)}
           </div>
@@ -112,10 +120,10 @@ export default function App() {
               The revolution <br />will <i>not</i> be spoken. <br />It will be read.
             </h2>
             <p className="dropcap mb-6 font-serif text-lg font-light leading-relaxed text-[#5A3D26]">
-              It began with a handful of us on the grass near Churchgate, early enough that the city was still deciding whether to wake up. Now a few thousand people arrive every Sunday, find a place to sit somewhere Bombay usually keeps shut, and read without saying a word for two hours.
+              It began with a handful of us on the grass near Churchgate, early enough that the city was still deciding whether to wake up. Now a few thousand people arrive every Sunday, find a place to sit somewhere Bombay usually keeps shut, and read without saying a word for two hours. Books are coming back, and they are coming back like a tide nobody thought to stop.
             </p>
             <div className="flex flex-wrap gap-2 border-t-2 border-stone-200 pt-4 font-mono text-[11px] text-[#8A6342]">
-              {['Parks', 'Libraries', 'Factories', 'Beaches', 'Churches', 'Monuments'].map((s, i) => (
+              {['Parks', 'Old libraries', 'Factories', 'Beaches', 'Churches', 'Heritage monuments'].map((s, i) => (
                 <React.Fragment key={s}>{i > 0 && '•'}<span>{s}</span></React.Fragment>
               ))}
             </div>
@@ -148,6 +156,11 @@ export default function App() {
             <div className="mb-3 inline-block border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] px-6 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.25em]">✦ Readers' window • Free entry ✦</div>
             <h3 className="font-serif text-4xl font-normal text-[#2B1A10] sm:text-5xl">The Reader’s Registration Window</h3>
             <p className="mt-2 font-serif text-base text-[#6B4A30]">A physical card, handed over at your first sitting, stamped in ink every morning you turn up.</p>
+            <div className="mx-auto mt-4 max-w-2xl space-y-3 font-serif text-base font-light leading-relaxed text-[#5A3D26]">
+              <div className={`${tag} tracking-[0.2em]`}>Every Bookie gets one</div>
+              <p>The stamps add up to something real. The more of them you collect the more comes back to you, and that card is the only ledger we keep.</p>
+              <p>Fill one and you are holding proof of a habit you rebuilt by hand, which is worth considerably more than a streak on a screen.</p>
+            </div>
           </div>
           <div className="relative flex items-end gap-2">
             <div className="hidden w-24 shrink-0 md:block"><BookStack chai className="w-24" /></div>
@@ -165,7 +178,7 @@ export default function App() {
       <section id="morning" className="relative border-b-4 border-[#2B1A10] bg-[#F6EEDD] px-6 py-20">
         <Shelves />
         <div className="mx-auto max-w-5xl">
-          <Heading kicker="Morning schedule" title="A Sunday, hour by hour" right="Rules of silence" />
+          <Heading kicker="A Sunday, hour by hour" title="What actually happens" right="Rules of silence" />
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {PROTOCOL.map(([time, title, body]) => (
               <div key={time} className="border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-6">
@@ -182,6 +195,7 @@ export default function App() {
 
       {/* Founders */}
       <section id="about" className="relative border-b-4 border-[#2B1A10] bg-[#EFE1C6] px-6 py-20">
+        <AboutIntro />
         <div className="mx-auto max-w-5xl border-4 border-[#2B1A10] bg-[#FFF9EC] shadow-[6px_6px_0_#2B1A10] p-8 sm:p-12">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="border-2 border-[#2B1A10] bg-[#F3E7CC] p-2 lg:col-span-5">
@@ -206,7 +220,8 @@ export default function App() {
         <Shelves />
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto mb-16 max-w-3xl space-y-3 text-center">
-            <div className={`${tag} tracking-[0.25em]`}>The readers' line</div>
+            <h2 className="font-serif text-2xl text-[#2B1A10] sm:text-3xl">What a few thousand silent readers look like</h2>
+            <div className={`${tag} tracking-[0.25em]`}>The Bookies line</div>
             <blockquote className="font-serif text-4xl font-normal italic leading-tight tracking-tight text-[#2B1A10] sm:text-5xl">“Bombay is reading again, and it is doing it without saying a word.”</blockquote>
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -221,9 +236,9 @@ export default function App() {
       </section>
 
       {/* Press & stats on the pavement */}
-      <section id="places" className="relative border-b-4 border-[#2B1A10] bg-[#DCCBA4] px-6 py-20">
+      <section id="press" className="relative border-b-4 border-[#2B1A10] bg-[#DCCBA4] px-6 py-20">
         <div className="mx-auto max-w-5xl">
-          <Heading kicker="Newspapers on the pavement" title="The Press Pile & The 7,000 Book Drive" right="Cobblestone archives" />
+          <Heading kicker="How far this has travelled" title="The count so far" />
           <div className="mb-12 grid grid-cols-2 gap-6 border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-6 md:grid-cols-4">
             {STATS.map(([n, l, hot]) => (
               <div key={n}>
@@ -232,6 +247,9 @@ export default function App() {
               </div>
             ))}
           </div>
+          <SchoolsSection />
+          <CitiesSection />
+          <Heading kicker="Written about" title="The press pile" />
           <div className="divide-y-2 divide-[#2B1A10] border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10]">
             {PRESS.map(([title, outlet, img]) => (
               <div key={img} className="flex flex-col gap-3 p-4 transition-colors hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between sm:p-5">
@@ -247,6 +265,7 @@ export default function App() {
       <Folio n={20} />
       </section>
 
+      <RegisterSection />
       <StreetBookstalls />
 
       <footer className="bg-[#C4AE86] px-6 py-12 font-mono text-xs text-stone-800">
