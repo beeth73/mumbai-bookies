@@ -9,7 +9,7 @@ const LEAVES = [
 /** Rain-tree canopy (top-left), animated falling leaves, 3D marquee, balustrade with readers. */
 export default function FacadeHeader() {
   return (
-    <header className="relative overflow-hidden border-b-4 border-[#2B1A10] bg-gradient-to-b from-[#BFE3F0] via-[#FCE9B8] to-[#F8E9C6] pt-12 text-center">
+    <header className="relative overflow-hidden border-b-4 border-[#2B1A10] bg-gradient-to-b from-[#CFE0E6] via-[#F5EBD2] to-[#F6EEDD] pt-12 text-center">
       <style>{`
         @keyframes mb-fall { 0%{transform:translate(0,-20px) rotate(0)} 50%{transform:translate(24px,160px) rotate(160deg)} 100%{transform:translate(-10px,320px) rotate(320deg);opacity:0} }
         @keyframes mb-steam { 0%,100%{opacity:.2;transform:translateY(2px)} 50%{opacity:.9;transform:translateY(-3px)} }
@@ -20,8 +20,8 @@ export default function FacadeHeader() {
 
       {/* Warm amber lamp cones */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
-        <div className="absolute -top-2 left-[18%] h-64 w-40 [clip-path:polygon(40%_0,60%_0,100%_100%,0_100%)] bg-gradient-to-b from-amber-300/50 to-transparent" />
-        <div className="absolute -top-2 right-[18%] h-64 w-40 [clip-path:polygon(40%_0,60%_0,100%_100%,0_100%)] bg-gradient-to-b from-amber-300/50 to-transparent" />
+        <div className="absolute -top-2 left-[18%] h-64 w-40 [clip-path:polygon(40%_0,60%_0,100%_100%,0_100%)] bg-gradient-to-b from-amber-200/30 to-transparent" />
+        <div className="absolute -top-2 right-[18%] h-64 w-40 [clip-path:polygon(40%_0,60%_0,100%_100%,0_100%)] bg-gradient-to-b from-amber-200/30 to-transparent" />
       </div>
 
       {/* Rain-tree canopy */}

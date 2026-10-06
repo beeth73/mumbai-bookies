@@ -10,7 +10,7 @@ export function PaperGrain() {
     <>
       <style>{`.dropcap::first-letter{float:left;font-size:3.6rem;line-height:.85;padding:.2rem .5rem 0 0;font-weight:700;color:#FF5722;font-family:Georgia,serif}`}</style>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] mix-blend-multiply opacity-40" style={{ backgroundImage: grain }} />
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[59]" style={{ background: 'radial-gradient(ellipse at 85% 0%, rgba(255,190,70,.35), transparent 55%), radial-gradient(ellipse at center, transparent 55%, rgba(90,50,15,.28))' }} />
+      <div aria-hidden="true" className="sun-glow pointer-events-none fixed inset-0 z-[59]" style={{ background: 'radial-gradient(ellipse at 85% 0%, rgba(255,200,130,.14), transparent 55%), radial-gradient(ellipse at center, transparent 55%, rgba(90,50,15,.16))' }} />
     </>
   );
 }

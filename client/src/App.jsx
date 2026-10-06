@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import LibraryCardMachine from './components/LibraryCardMachine';
 import { PaperGrain, Shelves, Folio } from './components/BookWorld';
+import { ThemeStyles, ThemeToggle } from './components/ThemeEngine';
 import Lightbox from './components/Lightbox';
 import FacadeHeader from './components/FacadeHeader';
 import StreetBookstalls, { BookStack, PaperbackRow, SilencePlacard } from './components/StreetBookstalls';
@@ -46,28 +47,31 @@ const Heading = ({ kicker, title, right }) => (
 );
 
 export default function App() {
+  const [theme, setTheme] = useState('bw');
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#F3DFB6] font-sans text-[#1A1A1E] antialiased selection:bg-[#FF5722] selection:text-white">
+    <div data-theme={theme} className="relative min-h-screen overflow-x-clip bg-[#F1E6D2] font-sans text-[#1A1A1E] antialiased selection:bg-[#FF5722] selection:text-white">
       {/* Bulletin ticker */}
-      <div className="relative z-30 flex flex-col items-center justify-between gap-2 border-b-2 border-[#2B1A10] bg-[#EBCF98] px-6 py-2 font-mono text-[11px] tracking-wider text-stone-800 sm:flex-row">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="sticky top-0 z-[70] flex flex-col items-center justify-between gap-2 border-b-2 border-[#2B1A10] bg-[#E6D3A8] px-6 py-2 font-mono text-[11px] tracking-wider text-stone-800 sm:flex-row">
+        <div className="hidden flex-wrap items-center gap-2 sm:flex">
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#FF5722]" />
           <b className="uppercase text-[#2B1A10]">Gazette Officielle</b>
           <span className="text-stone-400">|</span>
           <span>NCPA Literature Festival • Saturday 24 & Sunday 25 October • 08:00 AM</span>
         </div>
         <div className="flex items-center gap-4 text-[10px] font-bold uppercase text-[#6B4A30]">
-          <span>Churchgate • South Bombay</span>
+          <ThemeToggle theme={theme} setTheme={setTheme} />
+          <span className="hidden lg:inline">Churchgate • South Bombay</span>
           <a href="#card" className="text-[#FF5722] underline underline-offset-2">Guichet Ouvert →</a>
         </div>
       </div>
 
+      <ThemeStyles />
       <PaperGrain />
       <Lightbox />
       <FacadeHeader />
 
       {/* Upper facade */}
-      <section className="relative border-b-4 border-[#2B1A10] bg-[#F2DDB0] px-6 py-12">
+      <section className="relative border-b-4 border-[#2B1A10] bg-[#EFE2C8] px-6 py-12">
         <Shelves />
         <div className="mx-auto max-w-5xl">
           <div className="mb-8 flex flex-wrap justify-between gap-2 border-b-2 border-stone-400 pb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-[#8A6342]">
@@ -77,8 +81,8 @@ export default function App() {
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {WINDOWS.map(([f, k, t, d]) => (
-              <figure key={f} className="border-2 border-[#2B1A10] bg-[#FFF6DF] shadow-[4px_4px_0_#2B1A10] p-2">
-                <div className="h-64 overflow-hidden rounded-t-[70px] border-2 border-[#2B1A10] bg-[#F0DCB0]">
+              <figure key={f} className="border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-2">
+                <div className="h-64 overflow-hidden rounded-t-[70px] border-2 border-[#2B1A10] bg-[#F3E7CC]">
                   <img src={IMG + f} alt={t} className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
                 </div>
                 <figcaption className="px-1 pt-3 text-center">
@@ -97,9 +101,9 @@ export default function App() {
       </section>
 
       {/* Street level: poster cases */}
-      <section className="relative border-b-4 border-[#2B1A10] bg-[#F8E9C6] px-6 pt-16">
+      <section className="relative border-b-4 border-[#2B1A10] bg-[#F6EEDD] px-6 pt-16">
         <div className="mx-auto grid max-w-5xl grid-cols-1 items-start gap-8 lg:grid-cols-12">
-          <div className="relative border-4 border-[#2B1A10] bg-[#FFF6DF] shadow-[6px_6px_0_#2B1A10] p-6 lg:col-span-6">
+          <div className="relative border-4 border-[#2B1A10] bg-[#FFF9EC] shadow-[6px_6px_0_#2B1A10] p-6 lg:col-span-6">
             <div className={`mb-6 flex justify-between border-b-2 border-[#2B1A10] pb-3 text-[10px] text-[#6B4A30] ${mono}`}>
               <b className="text-[#FF5722]">Affiche No. 01</b><span>Churchgate • Manifeste</span>
             </div>
@@ -118,7 +122,7 @@ export default function App() {
             <Rivets />
           </div>
 
-          <div className="relative border-4 border-[#2B1A10] bg-[#FFF6DF] shadow-[6px_6px_0_#2B1A10] p-3 lg:col-span-6">
+          <div className="relative border-4 border-[#2B1A10] bg-[#FFF9EC] shadow-[6px_6px_0_#2B1A10] p-3 lg:col-span-6">
             <div className={`mb-3 flex justify-between border-b-2 border-[#2B1A10] px-1 pb-2 text-[10px] text-[#6B4A30] ${mono}`}>
               <b className="text-[#FF5722]">Documentation officielle</b><span>Octobre 2026</span>
             </div>
@@ -138,16 +142,16 @@ export default function App() {
       </section>
 
       {/* Ticket booth */}
-      <section id="card" className="relative border-b-4 border-[#2B1A10] bg-[#EBD3A0] px-6 py-20">
+      <section id="card" className="relative border-b-4 border-[#2B1A10] bg-[#E6D5B3] px-6 py-20">
         <div className="mx-auto max-w-5xl">
           <div className="mb-10 text-center">
-            <div className="mb-3 inline-block border-2 border-[#2B1A10] bg-[#FFF6DF] shadow-[4px_4px_0_#2B1A10] px-6 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.25em]">✦ Guichet des lecteurs • Entrée libre ✦</div>
+            <div className="mb-3 inline-block border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] px-6 py-1.5 font-mono text-xs font-bold uppercase tracking-[0.25em]">✦ Guichet des lecteurs • Entrée libre ✦</div>
             <h3 className="font-serif text-4xl font-normal text-[#2B1A10] sm:text-5xl">The Reader’s Registration Window</h3>
             <p className="mt-2 font-serif text-base text-[#6B4A30]">A physical card, handed over at your first sitting, stamped in ink every morning you turn up.</p>
           </div>
           <div className="relative flex items-end gap-2">
             <div className="hidden w-24 shrink-0 md:block"><BookStack chai className="w-24" /></div>
-            <div className="relative flex-1 border-4 border-[#2B1A10] bg-[#F8E9C6] p-6 shadow-sm sm:p-10">
+            <div className="relative flex-1 border-4 border-[#2B1A10] bg-[#F6EEDD] p-6 shadow-sm sm:p-10">
               <LibraryCardMachine />
               <Rivets s="w-2 h-2" />
             </div>
@@ -158,13 +162,13 @@ export default function App() {
       </section>
 
       {/* Sunday protocol */}
-      <section id="morning" className="relative border-b-4 border-[#2B1A10] bg-[#F8E9C6] px-6 py-20">
+      <section id="morning" className="relative border-b-4 border-[#2B1A10] bg-[#F6EEDD] px-6 py-20">
         <Shelves />
         <div className="mx-auto max-w-5xl">
           <Heading kicker="Horaire de la matinée" title="A Sunday, hour by hour" right="Règlement de silence" />
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {PROTOCOL.map(([time, title, body]) => (
-              <div key={time} className="border-2 border-[#2B1A10] bg-[#FFF6DF] shadow-[4px_4px_0_#2B1A10] p-6">
+              <div key={time} className="border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-6">
                 <div className="mb-1 font-mono text-xs font-bold text-[#FF5722]">{time}</div>
                 <h4 className="mb-2 font-serif text-2xl font-medium">{title}</h4>
                 <p className="font-serif font-light leading-relaxed text-[#6B4A30]">{body}</p>
@@ -177,10 +181,10 @@ export default function App() {
       </section>
 
       {/* Founders */}
-      <section id="about" className="relative border-b-4 border-[#2B1A10] bg-[#F1DCB4] px-6 py-20">
-        <div className="mx-auto max-w-5xl border-4 border-[#2B1A10] bg-[#FFF6DF] shadow-[6px_6px_0_#2B1A10] p-8 sm:p-12">
+      <section id="about" className="relative border-b-4 border-[#2B1A10] bg-[#EFE1C6] px-6 py-20">
+        <div className="mx-auto max-w-5xl border-4 border-[#2B1A10] bg-[#FFF9EC] shadow-[6px_6px_0_#2B1A10] p-8 sm:p-12">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="border-2 border-[#2B1A10] bg-[#F0DCB0] p-2 lg:col-span-5">
+            <div className="border-2 border-[#2B1A10] bg-[#F3E7CC] p-2 lg:col-span-5">
               <img src={IMG + 'team.jpg'} alt="Founders" className="h-auto w-full object-cover" />
               <div className="pt-2 text-center font-mono text-[10px] uppercase text-[#8A6342]">Pritesh Singh • Gargi Sandu • Shantanu Naidu</div>
             </div>
@@ -198,7 +202,7 @@ export default function App() {
       </section>
 
       {/* Mosaic */}
-      <section className="relative border-b-4 border-[#2B1A10] bg-[#F8E9C6] px-6 py-20">
+      <section className="relative border-b-4 border-[#2B1A10] bg-[#F6EEDD] px-6 py-20">
         <Shelves />
         <div className="mx-auto max-w-5xl">
           <div className="mx-auto mb-16 max-w-3xl space-y-3 text-center">
@@ -207,7 +211,7 @@ export default function App() {
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {MOSAIC.map((f) => (
-              <div key={f} className="border-2 border-[#2B1A10] bg-[#FFF6DF] shadow-[4px_4px_0_#2B1A10] p-1 transition-colors hover:border-[#FF5722]">
+              <div key={f} className="border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-1 transition-colors hover:border-[#FF5722]">
                 <img src={`${IMG}${f}.jpg`} alt="Reader" loading="lazy" className="h-44 w-full object-cover" />
               </div>
             ))}
@@ -217,22 +221,22 @@ export default function App() {
       </section>
 
       {/* Press & stats on the pavement */}
-      <section id="places" className="relative border-b-4 border-[#2B1A10] bg-[#E2C896] px-6 py-20">
+      <section id="places" className="relative border-b-4 border-[#2B1A10] bg-[#DCCBA4] px-6 py-20">
         <div className="mx-auto max-w-5xl">
           <Heading kicker="Les journaux sur le trottoir" title="The Press Pile & The 7,000 Book Drive" right="Cobblestone archives" />
-          <div className="mb-12 grid grid-cols-2 gap-6 border-2 border-[#2B1A10] bg-[#FFF6DF] shadow-[4px_4px_0_#2B1A10] p-6 md:grid-cols-4">
+          <div className="mb-12 grid grid-cols-2 gap-6 border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-6 md:grid-cols-4">
             {STATS.map(([n, l, hot]) => (
               <div key={n}>
-                <div className={`font-serif text-4xl font-bold ${hot ? 'text-[#FF5722]' : 'text-[#2B1A10]'}`}>{n}</div>
+                <div className={`font-serif text-4xl font-bold ${hot ? 'keep-orange text-[#FF5722]' : 'text-[#2B1A10]'}`}>{n}</div>
                 <div className="mt-1 font-mono text-[11px] text-[#6B4A30]">{l}</div>
               </div>
             ))}
           </div>
-          <div className="divide-y-2 divide-[#2B1A10] border-2 border-[#2B1A10] bg-[#FFF6DF] shadow-[4px_4px_0_#2B1A10]">
+          <div className="divide-y-2 divide-[#2B1A10] border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10]">
             {PRESS.map(([title, outlet, img]) => (
               <div key={img} className="flex flex-col gap-2 p-4 transition-colors hover:bg-stone-50 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="flex items-center gap-4">
-                  <div className="h-12 w-14 shrink-0 overflow-hidden border-2 border-[#2B1A10] bg-[#F0DCB0]"><img src={IMG + img} alt="Press" className="h-full w-full object-cover" /></div>
+                  <div className="h-12 w-14 shrink-0 overflow-hidden border-2 border-[#2B1A10] bg-[#F3E7CC]"><img src={IMG + img} alt="Press" className="h-full w-full object-cover" /></div>
                   <h5 className="font-serif text-base font-medium sm:text-lg">{title}</h5>
                 </div>
                 <span className="shrink-0 font-mono text-[11px] font-bold text-[#FF5722]">{outlet}</span>
@@ -245,7 +249,7 @@ export default function App() {
 
       <StreetBookstalls />
 
-      <footer className="bg-[#CDAE74] px-6 py-12 font-mono text-xs text-stone-800">
+      <footer className="bg-[#C4AE86] px-6 py-12 font-mono text-xs text-stone-800">
         <div className="mx-auto flex max-w-5xl flex-col items-baseline justify-between gap-6 md:flex-row">
           <p className="max-w-md leading-relaxed">Mumbai Bookies was started by Shantanu Naidu with Gargi Sandu and Pritesh Singh. It runs on volunteers, donated books, and people willing to hand over their keys for a morning.</p>
           <div className="flex items-center gap-6 font-bold uppercase tracking-wider text-[#2B1A10]">

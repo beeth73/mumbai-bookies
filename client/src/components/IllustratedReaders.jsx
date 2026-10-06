@@ -63,7 +63,7 @@ export function ReaderCircle() {
           <SittingReader i={i + 1} flip={i > 2} className="w-20 sm:w-28" />
         </div>
       ))}
-      <div className="absolute -top-1 right-2 rounded-[50%] border-2 border-[#2B1A10] bg-[#FFF6DF] px-4 py-2 font-serif text-sm italic text-[#2B1A10]">Chhh…</div>
+      <div className="absolute -top-1 right-2 rounded-[50%] border-2 border-[#2B1A10] bg-[#FFF9EC] px-4 py-2 font-serif text-sm italic text-[#2B1A10]">Chhh…</div>
     </div>
   );
 }

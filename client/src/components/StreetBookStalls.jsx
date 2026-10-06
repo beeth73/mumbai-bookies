@@ -67,7 +67,7 @@ export function SilencePlacard() {
 /** Full pavement scene: paperback table, stacks, chai, ladder, placard. */
 export default function StreetBookstalls() {
   return (
-    <div className="relative border-t-4 border-[#2B1A10] bg-[#E2C896] pt-3" aria-label="Pavement bookstall">
+    <div className="relative border-t-4 border-[#2B1A10] bg-[#DCCBA4] pt-3" aria-label="Pavement bookstall">
       <div className="max-w-5xl mx-auto px-6 flex items-end justify-between gap-2">
         <LibraryLadder />
         <BookStack chai />
@@ -76,7 +76,7 @@ export default function StreetBookstalls() {
         <BookStack chai className="hidden md:block w-28" />
       </div>
       <PaperbackRow />
-      <div className="h-14 border-t-4 border-[#2B1A10] bg-[repeating-linear-gradient(90deg,#C98A4B_0_70px,#A86A33_70px_73px)]" />
+      <div className="floor-planks h-14 border-t-4 border-[#2B1A10] bg-[repeating-linear-gradient(90deg,#C98A4B_0_70px,#A86A33_70px_73px)]" />
     </div>
   );
 }
