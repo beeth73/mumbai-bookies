@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FAF8F5;
+  --color-ink: #0F0F11;
+  --color-tintinOrange: #FF5722;
+  --color-stampRed: #D32F2F;
+
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "Space Mono", "Courier Prime", monospace;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --shadow-comic: 4px 4px 0px 0px #0F0F11;
+  --shadow-comic-lg: 6px 6px 0px 0px #0F0F11;
+  --shadow-comic-orange: 4px 4px 0px 0px #FF5722;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
