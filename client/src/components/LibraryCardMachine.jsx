@@ -1,31 +1,66 @@
 import React, { useState } from 'react';
-import { Bookmark, Check, Sparkles, Download, RefreshCw } from 'lucide-react';
+import { Bookmark, Check, RefreshCw, AlertCircle, Loader2 } from 'lucide-react';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
 
 export default function LibraryCardMachine() {
   const [name, setName] = useState('');
   const [book, setBook] = useState('');
-  const [sanctuary, setSanctuary] = useState('Cooperage Bandstand');
+  const [sanctuary, setSanctuary] = useState('Cooperage Bandstand Garden');
   const [isStamped, setIsStamped] = useState(false);
   const [passNumber, setPassNumber] = useState('');
   const [stampAngle, setStampAngle] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const handleIssuePass = (e) => {
+  const handleIssuePass = async (e) => {
     e.preventDefault();
     if (!name.trim()) return;
 
-    // Generate random dossier ID and realistic stamp angle jitter (-6deg to +6deg)
-    const randomId = `#MB-${Math.floor(1000 + Math.random() * 9000)}`;
-    const randomAngle = Math.floor(Math.random() * 12) - 6;
+    setIsLoading(true);
+    setError(null);
 
-    setPassNumber(randomId);
-    setStampAngle(randomAngle);
-    setIsStamped(true);
+    try {
+      // 1. Send live POST request to our Express / MongoDB backend
+      const response = await fetch(`${API_BASE_URL}/api/passes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          book: book.trim() || 'Unspecified Volume',
+          sanctuary,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to imprint pass');
+      }
+
+      const data = await response.json();
+
+      // 2. Use real database-assigned passNumber (e.g. #MB-2026-0001)
+      setPassNumber(data.passNumber);
+      
+      // Dynamic realistic stamp angle jitter (-6deg to +6deg)
+      const randomAngle = Math.floor(Math.random() * 12) - 6;
+      setStampAngle(randomAngle);
+      setIsStamped(true);
+    } catch (err) {
+      console.error('Submission error:', err);
+      setError(err.message || 'Could not connect to Mumbai Bookies archive server.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleReset = () => {
     setIsStamped(false);
     setName('');
     setBook('');
+    setError(null);
   };
 
   return (
@@ -45,6 +80,13 @@ export default function LibraryCardMachine() {
           </p>
         </div>
 
+        {error && (
+          <div className="p-3 bg-red-50 border-2 border-red-800 text-red-900 text-xs font-mono flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-700" />
+            <span>{error}</span>
+          </div>
+        )}
+
         <form onSubmit={handleIssuePass} className="space-y-4 pt-2">
           <div>
             <label className="block text-[11px] font-mono uppercase tracking-wider text-stone-600 mb-1">
@@ -53,10 +95,11 @@ export default function LibraryCardMachine() {
             <input 
               type="text" 
               required
+              disabled={isLoading || isStamped}
               placeholder="e.g. Kabir Sen"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-white border border-stone-300 px-3.5 py-2.5 font-serif text-base text-stone-900 focus:outline-none focus:border-[#FF5722] transition-colors"
+              className="w-full bg-white border-2 border-stone-900 px-3.5 py-2.5 font-serif text-base text-stone-900 focus:outline-none focus:border-[#FF5722] transition-colors disabled:opacity-60"
             />
           </div>
 
@@ -66,10 +109,11 @@ export default function LibraryCardMachine() {
             </label>
             <input 
               type="text" 
+              disabled={isLoading || isStamped}
               placeholder="e.g. Suketu Mehta — Maximum City"
               value={book}
               onChange={(e) => setBook(e.target.value)}
-              className="w-full bg-white border border-stone-300 px-3.5 py-2.5 font-serif text-base text-stone-900 focus:outline-none focus:border-[#FF5722] transition-colors"
+              className="w-full bg-white border-2 border-stone-900 px-3.5 py-2.5 font-serif text-base text-stone-900 focus:outline-none focus:border-[#FF5722] transition-colors disabled:opacity-60"
             />
           </div>
 
@@ -78,15 +122,16 @@ export default function LibraryCardMachine() {
               Primary Sanctuary
             </label>
             <select 
+              disabled={isLoading || isStamped}
               value={sanctuary}
               onChange={(e) => setSanctuary(e.target.value)}
-              className="w-full bg-white border border-stone-300 px-3 py-2.5 font-serif text-base text-stone-900 focus:outline-none focus:border-[#FF5722] transition-colors"
+              className="w-full bg-white border-2 border-stone-900 px-3 py-2.5 font-serif text-base text-stone-900 focus:outline-none focus:border-[#FF5722] transition-colors disabled:opacity-60"
             >
-              <option>Cooperage Bandstand Garden</option>
-              <option>Asiatic Library Steps</option>
-              <option>NCPA Nariman Point</option>
-              <option>David Sassoon Library</option>
-              <option>Juhu Beach</option>
+              <option value="Cooperage Bandstand Garden">Cooperage Bandstand Garden</option>
+              <option value="Asiatic Library Steps">Asiatic Library Steps</option>
+              <option value="NCPA Nariman Point">NCPA Nariman Point</option>
+              <option value="David Sassoon Library">David Sassoon Library</option>
+              <option value="Juhu Beach">Juhu Beach</option>
             </select>
           </div>
 
@@ -94,24 +139,34 @@ export default function LibraryCardMachine() {
             {!isStamped ? (
               <button 
                 type="submit"
-                className="w-full border border-stone-900 bg-stone-950 text-stone-100 py-3.5 px-6 font-mono text-xs uppercase tracking-widest hover:bg-[#FF5722] hover:border-[#FF5722] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.99]"
+                disabled={isLoading}
+                className="w-full border-2 border-stone-900 bg-stone-950 text-stone-100 py-3.5 px-6 font-mono text-xs uppercase tracking-widest hover:bg-[#FF5722] hover:border-[#FF5722] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-[3px_3px_0_#17120E] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-70"
               >
-                <Bookmark className="w-4 h-4 fill-white" />
-                Stamp Official Reader Pass
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Inking Rubber Stamp in Archives...
+                  </>
+                ) : (
+                  <>
+                    <Bookmark className="w-4 h-4 fill-white" />
+                    Stamp Official Reader Pass
+                  </>
+                )}
               </button>
             ) : (
               <div className="flex gap-2">
                 <button 
                   type="button"
                   onClick={handleReset}
-                  className="flex-1 border border-stone-300 bg-white text-stone-700 py-2.5 text-xs font-mono uppercase tracking-wider hover:bg-stone-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 border-2 border-stone-900 bg-white text-stone-800 py-2.5 text-xs font-mono uppercase tracking-wider hover:bg-stone-50 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-[2px_2px_0_#17120E]"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  Issue Another
+                  Issue Another Pass
                 </button>
-                <div className="px-4 py-2 bg-stone-100 border border-stone-300 text-xs font-mono text-[#FF5722] flex items-center gap-1.5 font-bold">
-                  <Check className="w-4 h-4" />
-                  PASS ACTIVE
+                <div className="px-4 py-2 bg-stone-100 border-2 border-stone-900 text-xs font-mono text-[#FF5722] flex items-center gap-1.5 font-bold shadow-[2px_2px_0_#17120E]">
+                  <Check className="w-4 h-4 stroke-[3]" />
+                  SAVED TO ATLAS
                 </div>
               </div>
             )}
@@ -121,14 +176,12 @@ export default function LibraryCardMachine() {
 
       {/* RIGHT: THE PHYSICAL VINTAGE CARD WITH REAL-TIME STAMP ACTION */}
       <div className="lg:col-span-7">
-        <div className="relative border border-stone-800 bg-[#141416] text-stone-100 p-8 sm:p-10 shadow-lg overflow-hidden transition-all duration-300">
+        <div className="relative border-4 border-stone-900 bg-[#141416] text-stone-100 p-8 sm:p-10 shadow-[8px_8px_0_#17120E] overflow-hidden transition-all duration-300">
           
-          {/* Subtle Archival Stamp Watermark in Background */}
           <div className="absolute right-6 top-6 opacity-5 pointer-events-none text-9xl font-serif select-none">
             MB
           </div>
 
-          {/* Header */}
           <div className="flex justify-between items-baseline border-b border-stone-800 pb-5 mb-8">
             <div>
               <h5 className="font-serif text-2xl font-bold tracking-tight text-stone-50">
@@ -140,15 +193,14 @@ export default function LibraryCardMachine() {
             </div>
             <div className="text-right">
               <span className="font-mono text-[11px] tracking-widest uppercase text-[#FF5722] font-semibold block">
-                {isStamped ? passNumber : 'OFFICIAL PASS'}
+                {isStamped ? passNumber : 'PENDING STAMP'}
               </span>
               <span className="font-mono text-[9px] text-stone-500 uppercase tracking-widest">
-                CARD NO. 01
+                OFFICIAL ARCHIVE ENTRY
               </span>
             </div>
           </div>
 
-          {/* Live Data Slots */}
           <div className="space-y-4 font-mono text-xs mb-10">
             <div className="flex justify-between border-b border-stone-800/80 pb-2">
               <span className="text-stone-500 uppercase tracking-wider">READER</span>
@@ -168,7 +220,6 @@ export default function LibraryCardMachine() {
             </div>
           </div>
 
-          {/* The 10 Circular Stamp Rings */}
           <div className="mb-8">
             <div className="text-[10px] font-mono uppercase tracking-widest text-stone-500 mb-3">
               ATTENDANCE REGISTER (10 SITTINGS)
@@ -199,11 +250,11 @@ export default function LibraryCardMachine() {
             </div>
           </div>
 
-          {/* THE SLAMMING ORANGE INK STAMP OVERLAY */}
+          {/* THE REAL INK STAMP OVERLAY */}
           {isStamped && (
             <div 
               style={{ transform: `rotate(${stampAngle}deg)` }}
-              className="absolute right-10 bottom-16 border-4 border-[#FF5722] text-[#FF5722] px-6 py-2.5 font-mono uppercase font-black text-center tracking-widest animate-in zoom-in-75 duration-200 shadow-lg pointer-events-none bg-stone-950/80 backdrop-blur-xs select-none"
+              className="absolute right-10 bottom-16 border-4 border-[#FF5722] text-[#FF5722] px-6 py-2.5 font-mono uppercase font-black text-center tracking-widest animate-in zoom-in-75 duration-200 shadow-lg pointer-events-none bg-stone-950/85 backdrop-blur-xs select-none"
             >
               <div className="text-[9px] tracking-[0.3em] border-b border-[#FF5722]/50 pb-0.5 mb-1">
                 ADMIT TO SANCTUARY
@@ -212,7 +263,7 @@ export default function LibraryCardMachine() {
                 VERIFIED READER
               </div>
               <div className="text-[8px] tracking-widest opacity-80 pt-0.5">
-                BOMBAY • SUN 08:00 AM
+                BOMBAY • {passNumber}
               </div>
             </div>
           )}
