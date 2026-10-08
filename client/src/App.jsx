@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase } from './lib/supabase';
+import AuthModal from './components/AuthModal';
 import LibraryCardMachine from './components/LibraryCardMachine';
 import { PaperGrain, Shelves, Folio } from './components/BookWorld';
 import { ThemeStyles, ThemeToggle } from './components/ThemeEngine';
@@ -45,6 +47,21 @@ const Heading = ({ kicker, title, right }) => (
 
 export default function App() {
   const [theme, setTheme] = useState('bw');
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [user, setUser] = useState(null);
+
+  // Supabase auth state: login, logout, session restore
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => setUser(session?.user ?? null));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+  };
+
   return (
     <div data-theme={theme} className="relative min-h-screen overflow-x-clip bg-[#F1E6D2] font-sans text-[#1A1A1E] antialiased selection:bg-[#FF5722] selection:text-white">
       {/* Bulletin ticker + nav */}
@@ -56,10 +73,19 @@ export default function App() {
           <span className="text-stone-400">|</span>
           <span>NCPA Literature Festival • Saturday 24 & Sunday 25 October • 8 to 10 in the morning</span>
         </div>
-        <div className="flex items-center gap-4 text-[10px] font-bold uppercase text-[#6B4A30]">
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-bold uppercase text-[#6B4A30] sm:gap-4">
           <ThemeToggle theme={theme} setTheme={setTheme} />
           <span className="hidden lg:inline">Churchgate • South Bombay</span>
-          <a href="#card" className="text-[#FF5722] underline underline-offset-2">Ticket Window Open →</a>
+          {/* USER AUTH CONTROLS */}
+          {user ? (
+            <div className="flex items-center gap-2">
+              <span className="hidden border border-[#8A6342] bg-[#FFF9EC] px-2.5 py-1 font-mono text-xs normal-case text-[#2B1A10] sm:inline-block">{user.email.split('@')[0]}</span>
+              <button type="button" onClick={handleSignOut} className="cursor-pointer px-2 py-1 font-mono text-xs uppercase text-[#FF5722] hover:underline">Sign Out</button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setIsAuthOpen(true)} className="cursor-pointer px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-[#2B1A10] transition-colors hover:text-[#FF5722]">Sign In</button>
+          )}
+          <a href="#card" className="keep-orange border-2 border-[#2B1A10] bg-[#FF5722] px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-white shadow-[2px_2px_0_#17120E] transition-transform hover:-translate-y-0.5">Issue Pass</a>
         </div>
       </div>
 
@@ -68,6 +94,7 @@ export default function App() {
       <ThemeStyles />
       <PaperGrain />
       <Lightbox />
+      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
       <FacadeHeader />
 
       <NcpaSection />
@@ -195,6 +222,7 @@ export default function App() {
 
       {/* Founders */}
       <section id="about" className="relative border-b-4 border-[#2B1A10] bg-[#EFE1C6] px-6 py-20">
+        <Shelves />
         <AboutIntro />
         <div className="mx-auto max-w-5xl border-4 border-[#2B1A10] bg-[#FFF9EC] shadow-[6px_6px_0_#2B1A10] p-8 sm:p-12">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
@@ -237,6 +265,7 @@ export default function App() {
 
       {/* Press & stats on the pavement */}
       <section id="press" className="relative border-b-4 border-[#2B1A10] bg-[#DCCBA4] px-6 py-20">
+        <Shelves />
         <div className="mx-auto max-w-5xl">
           <Heading kicker="How far this has travelled" title="The count so far" />
           <div className="mb-12 grid grid-cols-2 gap-6 border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#2B1A10] p-6 md:grid-cols-4">
