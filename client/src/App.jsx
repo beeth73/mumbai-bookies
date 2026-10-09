@@ -72,7 +72,7 @@ export default function App() {
   useEffect(() => {
     if (!user) { setPass(null); return undefined; }
     let off = false;
-    fetch(`${API}/api/passes/me/${user.id}`).then(async (r) => {
+    fetch(`${API}/api/passes/me/${user.id}?email=${encodeURIComponent(user.email || '')}`).then(async (r) => {
       if (r.ok) return r.json();
       // Login exists but the pass was never issued (e.g. server was down at sign-up): issue it now from sign-up details
       const m = user.user_metadata || {};
