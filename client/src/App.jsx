@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
-import AuthModal from './components/AuthModal';
+import AdminPortal from './components/AdminPortal';
+import UnifiedOnboardingModal from './components/UnifiedOnboardingModal';
+import DigitalPassportDrawer from './components/DigitalPassportDrawer';
 import LibraryCardMachine from './components/LibraryCardMachine';
 import { PaperGrain, Shelves, Folio } from './components/BookWorld';
 import { ThemeStyles, ThemeToggle } from './components/ThemeEngine';
@@ -10,6 +12,8 @@ import FacadeHeader from './components/FacadeHeader';
 import StreetBookstalls, { BookStack, PaperbackRow, SilencePlacard } from './components/StreetBookstalls';
 import { ReaderCircle, PavementReaders } from './components/IllustratedReaders';
 
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+const shortName = (n = '') => { const [a, ...r] = n.trim().split(/\s+/); return r.length ? `${a} ${r[r.length - 1][0]}.` : a; };
 const IMG = 'https://bookiesindia.org/images/';
 const mono = 'font-mono uppercase tracking-widest';
 const tag = `text-[10px] ${mono} font-bold text-[#FF5722]`;
@@ -49,18 +53,47 @@ export default function App() {
   const [theme, setTheme] = useState('bw');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [pass, setPass] = useState(null);
+  const [isPassportOpen, setIsPassportOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('register');
+  const [notice, setNotice] = useState(null);
 
   // Supabase auth state: login, logout, session restore
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setUser(session?.user ?? null));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ?? null);
+      if (event === 'PASSWORD_RECOVERY') { setAuthMode('reset'); setIsAuthOpen(true); }
+    });
     return () => subscription.unsubscribe();
   }, []);
 
+  // Load the reader's MongoDB pass whenever the session changes
+  useEffect(() => {
+    if (!user) { setPass(null); return undefined; }
+    let off = false;
+    fetch(`${API}/api/passes/me/${user.id}`).then(async (r) => {
+      if (r.ok) return r.json();
+      // Login exists but the pass was never issued (e.g. server was down at sign-up): issue it now from sign-up details
+      const m = user.user_metadata || {};
+      if (r.status === 404 && m.name) {
+        const c = await fetch(`${API}/api/passes/unified`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: m.name, phone: m.phone, email: user.email, supabaseUid: user.id }) });
+        return c.ok ? c.json() : null;
+      }
+      return null;
+    }).then((p) => { if (!off && p) setPass(p); }).catch(() => {});
+    return () => { off = true; };
+  }, [user]);
+
+  // Live ticker from the Dispatch Desk
+  useEffect(() => { fetch(`${API}/api/notice`).then((r) => r.json()).then(setNotice).catch(() => {}); }, []);
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    setUser(null);
+    setUser(null); setPass(null); setIsPassportOpen(false);
   };
+
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) return <AdminPortal />;
 
   return (
     <div data-theme={theme} className="relative min-h-screen overflow-x-clip bg-[#F1E6D2] font-sans text-[#1A1A1E] antialiased selection:bg-[#FF5722] selection:text-white">
@@ -71,21 +104,19 @@ export default function App() {
           <span className="h-2 w-2 animate-pulse rounded-full bg-[#FF5722]" />
           <b className="uppercase text-[#2B1A10]">Official Bulletin</b>
           <span className="text-stone-400">|</span>
-          <span>NCPA Literature Festival • Saturday 24 & Sunday 25 October • 8 to 10 in the morning</span>
+          <span>{notice?.live ? `[${notice.tag}] ${notice.message}` : 'NCPA Literature Festival • Saturday 24 & Sunday 25 October • 8 to 10 in the morning'}</span>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] font-bold uppercase text-[#6B4A30] sm:gap-4">
           <ThemeToggle theme={theme} setTheme={setTheme} />
           <span className="hidden lg:inline">Churchgate • South Bombay</span>
-          {/* USER AUTH CONTROLS */}
+          {/* READER IDENTITY */}
           {user ? (
-            <div className="flex items-center gap-2">
-              <span className="hidden border border-[#8A6342] bg-[#FFF9EC] px-2.5 py-1 font-mono text-xs normal-case text-[#2B1A10] sm:inline-block">{user.email.split('@')[0]}</span>
-              <button type="button" onClick={handleSignOut} className="cursor-pointer px-2 py-1 font-mono text-xs uppercase text-[#FF5722] hover:underline">Sign Out</button>
-            </div>
+            <button type="button" onClick={() => setIsPassportOpen(true)} className="border-2 border-[#2B1A10] bg-[#FFF9EC] px-3 py-1.5 font-mono text-xs normal-case tracking-wide text-[#2B1A10] shadow-[2px_2px_0_#17120E] hover:-translate-y-0.5">
+              👤 {shortName(pass?.name || user.user_metadata?.name || user.email.split('@')[0])} • {pass?.accessionId || '…'}
+            </button>
           ) : (
-            <button type="button" onClick={() => setIsAuthOpen(true)} className="cursor-pointer px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-[#2B1A10] transition-colors hover:text-[#FF5722]">Sign In</button>
+            <button type="button" onClick={() => { setAuthMode('register'); setIsAuthOpen(true); }} className="keep-orange border-2 border-[#2B1A10] bg-[#FF5722] px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-white shadow-[2px_2px_0_#17120E] transition-transform hover:-translate-y-0.5">Register / Sign In</button>
           )}
-          <a href="#card" className="keep-orange border-2 border-[#2B1A10] bg-[#FF5722] px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-white shadow-[2px_2px_0_#17120E] transition-transform hover:-translate-y-0.5">Issue Pass</a>
         </div>
       </div>
 
@@ -94,7 +125,8 @@ export default function App() {
       <ThemeStyles />
       <PaperGrain />
       <Lightbox />
-      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+      <UnifiedOnboardingModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} onPassIssued={setPass} startMode={authMode} />
+      <DigitalPassportDrawer open={isPassportOpen} onClose={() => setIsPassportOpen(false)} pass={pass} user={user} onSignOut={handleSignOut} />
       <FacadeHeader />
 
       <NcpaSection />

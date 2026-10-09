@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 const INK = '#2B1A10';
 const SPINES = ['#B5432B', '#2F5D8A', '#D9A21B', '#3F6B3A', '#7B4B94', '#C77A2E', '#8E2F3A', '#2E7D7A'];
@@ -15,35 +15,54 @@ export function PaperGrain() {
   );
 }
 
-function Shelf() {
-  let rows = [];
-  for (let r = 0; r < 5; r++) {
-    let x = 10, els = [];
-    for (let i = 0; i < 14 && x < 142; i++) {
-      const w = 7 + ((i * 3 + r) % 5), h = 42 + ((i * 7 + r * 5) % 16);
-      els.push(<rect key={i} x={x} y={78 * r + 70 - h} width={w} height={h} fill={SPINES[(i + r * 3) % 8]} transform={i % 11 === 6 ? `rotate(-8 ${x} ${78 * r + 70})` : undefined} />);
-      x += w + 1;
+/** Three varied shelf rows = one pattern tile; it repeats down the whole section so the case is always in proportion. */
+function ShelfWall() {
+  const id = 'sw' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const rows = [0, 1, 2].map((r) => {
+    const base = 78 * r + 70;
+    const els = [];
+    let x = 11, i = 0;
+    while (x < 140) {
+      const k = (i * 5 + r * 3) % 11;
+      if (k === 7 && x < 105) {
+        [[30, 0], [26, 3], [28, 1]].forEach(([w, dx], j) => els.push(<rect key={`s${i}${j}`} x={x + dx} y={base - 9 * (j + 1)} width={w} height="9" fill={SPINES[(i + j + r) % 8]} />));
+        x += 34;
+      } else {
+        const w = 7 + ((i * 3 + r) % 5), h = 38 + ((i * 7 + r * 5) % 22);
+        els.push(<rect key={i} x={x} y={base - h} width={w} height={h} fill={SPINES[(i + r * 3) % 8]} transform={k === 3 ? `rotate(-9 ${x} ${base})` : undefined} />);
+        x += w + 1;
+      }
+      i++;
     }
-    rows.push(<g key={r}>{els}<rect x="4" y={78 * r + 70} width="152" height="7" fill="#8E5B3A" /></g>);
-  }
+    return <g key={r}>{els}<rect x="8" y={base} width="144" height="8" fill="#8E5B3A" /></g>;
+  });
   return (
-    <svg viewBox="0 0 160 440" className="w-full" fill="none" stroke={INK} strokeWidth="1.5" strokeLinejoin="round">
-      <path d="M80 0 V22" /><path d="M62 44 L68 22 H92 L98 44Z" fill="#FFD36B" />
-      <ellipse cx="80" cy="58" rx="60" ry="26" fill="#FFC857" fillOpacity=".25" stroke="none" />
-      <rect x="2" y="60" width="156" height="388" fill="#5A3419" />
-      <g strokeWidth="1.1" transform="translate(0 4)">{rows}</g>
-      <path d="M118 420 Q100 380 128 360 Q130 395 118 420Z M118 420 Q140 385 150 395 Q140 415 118 420Z" fill="#3F6B3A" />
-      <path d="M108 420 H132 L128 440 H112Z" fill="#C77A2E" />
+    <svg className="h-full w-full" fill="none" stroke={INK} strokeWidth="1.3" strokeLinejoin="round">
+      <defs><pattern id={id} width="160" height="234" patternUnits="userSpaceOnUse">{rows}</pattern></defs>
+      <rect width="100%" height="100%" fill="#5A3419" />
+      <rect x="8" y="10" width="144" height="100%" fill="#3B2412" stroke="none" />
+      <rect x="0" y="10" width="160" height="100%" fill={`url(#${id})`} stroke="none" />
+      <rect x="-2" y="0" width="164" height="10" fill="#8E5B3A" />
+      <svg x="0" y="100%" overflow="visible"><rect x="-2" y="-12" width="164" height="12" fill="#8E5B3A" /></svg>
     </svg>
   );
 }
 
-/** Bookshelf walls with a hanging lamp that fill the side margins on wide screens. */
+function Plant() {
+  return (
+    <svg viewBox="0 0 60 80" className="absolute bottom-3 right-3 w-14" fill="none" stroke={INK} strokeWidth="1.3" strokeLinejoin="round">
+      <path d="M30 56 Q10 40 16 14 Q34 26 30 56Z M30 56 Q50 38 46 10 Q26 24 30 56Z M30 56 Q30 30 30 6" fill="#3F6B3A" />
+      <path d="M16 56 H44 L40 78 H20Z" fill="#C77A2E" />
+    </svg>
+  );
+}
+
+/** Bookcase walls that run the full height of a section in the side margins (wide screens only). */
 export function Shelves() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden overflow-hidden min-[1400px]:block">
-      <div className="absolute left-4 top-10 w-40"><Shelf /></div>
-      <div className="absolute right-4 top-10 w-40 [transform:scaleX(-1)]"><Shelf /></div>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden min-[1400px]:block">
+      <div className="absolute inset-y-6 left-4 w-40"><ShelfWall /><Plant /></div>
+      <div className="absolute inset-y-6 right-4 w-40 [transform:scaleX(-1)]"><ShelfWall /><Plant /></div>
     </div>
   );
 }
