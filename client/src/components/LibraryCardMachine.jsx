@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Bookmark, Check, RefreshCw, AlertCircle, Loader2 } from 'lucide-react';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5001').replace(/\/+$/, '');
 
 export default function LibraryCardMachine() {
   const [name, setName] = useState('');
@@ -41,8 +41,8 @@ export default function LibraryCardMachine() {
 
       const data = await response.json();
 
-      // 2. Use real database-assigned passNumber (e.g. #MB-2026-0001)
-      setPassNumber(data.passNumber);
+      // 2. Use the database-assigned accession ID (with a legacy passNumber fallback)
+      setPassNumber(data.accessionId || data.passNumber);
       
       // Dynamic realistic stamp angle jitter (-6deg to +6deg)
       const randomAngle = Math.floor(Math.random() * 12) - 6;

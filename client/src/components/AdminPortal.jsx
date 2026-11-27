@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+const API = (import.meta.env.VITE_API_URL || 'http://localhost:5001').replace(/\/+$/, '');
 const box = 'border-2 border-[#2B1A10] bg-[#FFF9EC] shadow-[4px_4px_0_#17120E]';
 const inp = 'w-full border-2 border-[#2B1A10] bg-[#FFF9EC] px-3 py-2 font-mono text-sm text-[#2B1A10] outline-none focus:border-[#FF5722]';
 const btn = 'keep-orange border-2 border-[#2B1A10] bg-[#FF5722] px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-white shadow-[3px_3px_0_#17120E]';
@@ -15,12 +15,24 @@ const SOON = {
 };
 
 async function call(path, opts = {}) {
-  const { data: { session } } = await supabase.auth.getSession();
-  const res = await fetch(API + path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` } });
+  let res;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    res = await fetch(API + path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token || ''}` } });
+  } catch (error) {
+    const networkError = new Error('Server/network unavailable. Check the Render server, your connection, and CORS configuration.');
+    networkError.status = 'network';
+    throw networkError;
+  }
+
   const raw = await res.text();
   let j;
-  try { j = JSON.parse(raw); } catch { throw new Error(`API replied HTTP ${res.status} (not JSON). Is the server running with the admin routes mounted?`); }
-  if (!res.ok) throw new Error(j.error || 'Request failed');
+  try { j = JSON.parse(raw); } catch { const error = new Error(`API replied HTTP ${res.status} (not JSON). Is the server running with the admin routes mounted?`); error.status = res.status; throw error; }
+  if (!res.ok) {
+    const error = new Error(j.error || 'Request failed');
+    error.status = res.status;
+    throw error;
+  }
   return j;
 }
 
@@ -88,7 +100,42 @@ function Registry() {
 export default function AdminPortal() {
   const [desk, setDesk] = useState('dispatch');
   const [state, setState] = useState({ status: 'loading' });
-  useEffect(() => { call('/api/admin/me').then((d) => setState({ status: 'ok', email: d.email })).catch((e) => setState({ status: 'denied', error: e.message })); }, []);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [signInMessage, setSignInMessage] = useState('');
+
+  const checkAdmin = useCallback(async () => {
+    setState({ status: 'loading' });
+    try {
+      const d = await call('/api/admin/me');
+      setState({ status: 'ok', email: d.email });
+    } catch (error) {
+      if (error.status === 401) {
+        await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+        setState({ status: 'denied', kind: 'unauthorized', error: 'Your session is missing or expired.' });
+      } else if (error.status === 403) {
+        setState({ status: 'denied', kind: 'forbidden', error: 'Head Librarians only.' });
+      } else if (error.status === 'network') {
+        setState({ status: 'denied', kind: 'network', error: error.message });
+      } else {
+        setState({ status: 'denied', kind: 'unknown', error: error.message });
+      }
+    }
+  }, []);
+
+  useEffect(() => { checkAdmin(); }, [checkAdmin]);
+
+  const signIn = async (event) => {
+    event.preventDefault();
+    setSignInMessage('Signing in…');
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error) {
+      setSignInMessage(error.message);
+      return;
+    }
+    setPassword('');
+    await checkAdmin();
+  };
 
   return (
     <div className="min-h-screen bg-[#F6EEDD] p-4 font-sans text-[#2B1A10] sm:p-8">
@@ -98,7 +145,24 @@ export default function AdminPortal() {
       </header>
       <main className="mx-auto max-w-5xl">
         {state.status === 'loading' && <p className="font-mono text-sm">Checking your credentials…</p>}
-        {state.status === 'denied' && <div className={`${box} p-5 font-mono text-sm`}>{state.error}. Sign in on the main site with a Head Librarian email, then reload this page.</div>}
+        {state.status === 'denied' && <div className="space-y-4">
+          <div className={`${box} p-5 font-mono text-sm`}>{state.error}</div>
+          {state.kind === 'unauthorized' && (
+            <form onSubmit={signIn} className={`${box} max-w-md space-y-3 p-5`}>
+              <h2 className="font-serif text-xl">Head Librarian Sign In</h2>
+              <div>
+                <label className={lab} htmlFor="admin-email">Email</label>
+                <input id="admin-email" type="email" required className={inp} value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              <div>
+                <label className={lab} htmlFor="admin-passcode">Passcode</label>
+                <input id="admin-passcode" type="password" required className={inp} value={password} onChange={(e) => setPassword(e.target.value)} />
+              </div>
+              <button type="submit" className={btn}>Sign in</button>
+              {signInMessage && <p className="font-mono text-xs text-[#6B4A30]">{signInMessage}</p>}
+            </form>
+          )}
+        </div>}
         {state.status === 'ok' && (<>
           <nav className="mb-6 flex gap-2 overflow-x-auto">{DESKS.map(([k, t]) => <button key={k} onClick={() => setDesk(k)} className={`shrink-0 border-2 border-[#2B1A10] px-3 py-2 font-mono text-[11px] font-bold uppercase ${desk === k ? 'keep-orange bg-[#FF5722] text-white' : 'bg-[#FFF9EC]'}`}>{t}</button>)}</nav>
           {desk === 'dispatch' && <Dispatch />}

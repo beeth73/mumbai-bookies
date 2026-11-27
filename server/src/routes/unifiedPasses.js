@@ -7,20 +7,54 @@ const router = Router();
 router.post('/unified', async (req, res) => {
   const { name, phone, email, currentBook, supabaseUid, city, day } = req.body || {};
   if (!name?.trim() || !supabaseUid) return res.status(400).json({ error: 'name and supabaseUid are required' });
+
+  const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
   try {
-    const existing = await ReaderPass.findOne({ supabaseUid });
-    if (existing) return res.json(existing);
+    let existing = await ReaderPass.findOne({ supabaseUid });
+    if (!existing && normalizedEmail) {
+      existing = await ReaderPass.findOne({ email: normalizedEmail }).sort({ createdAt: 1 });
+    }
+
+    if (existing) {
+      let changed = false;
+      if (existing.supabaseUid !== supabaseUid) {
+        existing.supabaseUid = supabaseUid;
+        changed = true;
+      }
+      if (normalizedEmail && existing.email !== normalizedEmail) {
+        existing.email = normalizedEmail;
+        changed = true;
+      }
+      if (changed) await existing.save();
+      return res.json(existing);
+    }
+
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
         const accessionId = await generateAccessionId(name, city, day);
         const pass = await ReaderPass.create({
-          accessionId, supabaseUid, name, email, phone,
+          accessionId,
+          supabaseUid,
+          name: name.trim(),
+          email: normalizedEmail || undefined,
+          phone,
           currentBook: currentBook?.trim() || undefined,
           isVip: isVipName(name),
         });
         return res.status(201).json(pass);
       } catch (e) {
         if (e.code === 11000 && e.keyPattern?.accessionId && !isVipName(name)) continue;
+        if (isVipName(name) && e.code === 11000) {
+          const vip = await ReaderPass.findOne({ accessionId: 'MUM-SA-5777' });
+          if (vip) {
+            if (vip.supabaseUid !== supabaseUid || (normalizedEmail && vip.email !== normalizedEmail)) {
+              vip.supabaseUid = supabaseUid;
+              if (normalizedEmail) vip.email = normalizedEmail;
+              await vip.save();
+            }
+            return res.json(vip);
+          }
+        }
         if (e.code === 11000) return res.status(409).json({ error: 'A pass already exists for this reader' });
         throw e;
       }
@@ -33,23 +67,18 @@ router.post('/unified', async (req, res) => {
 
 router.get('/me/:uid', async (req, res) => {
   try {
-    const email = (req.query.email || '').toLowerCase().trim();
-    
-    // Look up by Supabase UID or by email
-    const query = {
-      $or: [
-        { supabaseUid: req.params.uid },
-        ...(email ? [{ email }] : [])
-      ]
-    };
-    
-    let pass = await ReaderPass.findOne(query);
+    let pass = await ReaderPass.findOne({ supabaseUid: req.params.uid });
 
-    // If it found your record via email, permanently attach your real Supabase UID!
-    if (pass && pass.supabaseUid !== req.params.uid) {
-      pass.supabaseUid = req.params.uid;
-      await pass.save();
-      console.log(`🔗 Linked Accession ID ${pass.accessionId} to real Supabase UID: ${req.params.uid}`);
+    if (!pass) {
+      const email = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
+      if (email) {
+        pass = await ReaderPass.findOne({ email }).sort({ createdAt: 1 });
+        if (pass) {
+          pass.supabaseUid = req.params.uid;
+          await pass.save();
+          console.log(`🔗 Linked Accession ID ${pass.accessionId} to real Supabase UID: ${req.params.uid}`);
+        }
+      }
     }
 
     return pass ? res.json(pass) : res.status(404).json({ error: 'No pass for this reader' });

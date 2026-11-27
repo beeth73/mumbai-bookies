@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import { connectDB } from './config/db.js';
 import ReaderPass from './models/ReaderPass.js';
+import { generateAccessionId, isVipName } from './utils/accessionEngine.js';
 
 // Route imports
 import adminRoutes from './routes/admin.js';
@@ -40,19 +41,42 @@ app.use('/api/passes', unifiedPassRoutes);
 // Fallback legacy passes route if needed
 app.post('/api/passes', async (req, res) => {
   try {
-    const { name, book, sanctuary } = req.body;
-    if (!name || !name.trim()) {
+    const { name, book, sanctuary } = req.body || {};
+    const trimmedName = typeof name === 'string' ? name.trim() : '';
+    if (!trimmedName) {
       return res.status(400).json({ error: 'Reader name is required' });
     }
-    const newPass = new ReaderPass({
-      name: name.trim(),
-      book: book ? book.trim() : 'Unspecified Volume',
-      sanctuary: sanctuary || 'Cooperage Bandstand Garden',
-    });
-    const savedPass = await newPass.save();
-    res.status(201).json(savedPass);
+
+    const vip = isVipName(trimmedName);
+    if (vip) {
+      const existingVip = await ReaderPass.findOne({ isVip: true }).sort({ createdAt: 1 });
+      if (existingVip) return res.json(existingVip);
+    }
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        const accessionId = await generateAccessionId(trimmedName, 'MUM', 'SU');
+        const newPass = await ReaderPass.create({
+          accessionId,
+          name: trimmedName,
+          currentBook: typeof book === 'string' && book.trim() ? book.trim() : 'Unspecified Volume',
+          homeSanctuary: sanctuary || 'Cooperage Bandstand Garden',
+          isVip: vip,
+        });
+        return res.status(201).json(newPass);
+      } catch (error) {
+        if (error.code === 11000 && error.keyPattern?.accessionId && !vip) continue;
+        if (vip && error.code === 11000) {
+          const existingVip = await ReaderPass.findOne({ accessionId: 'MUM-SA-5777' });
+          if (existingVip) return res.json(existingVip);
+        }
+        throw error;
+      }
+    }
+
+    return res.status(503).json({ error: 'Could not allocate an accession number, please retry' });
   } catch (error) {
-    res.status(500).json({ error: error.message || 'Failed to stamp reader pass' });
+    return res.status(500).json({ error: error.message || 'Failed to stamp reader pass' });
   }
 });
 
