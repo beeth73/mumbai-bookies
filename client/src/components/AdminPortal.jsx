@@ -57,6 +57,7 @@ async function call(path, opts = {}, tokenOverride) {
     error.status = res.status;
     throw error;
   }
+  console.log('[AdminPortal]', res.status, API + path, raw);
   return j;
 }
 
