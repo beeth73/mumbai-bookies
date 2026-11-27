@@ -1,4 +1,36 @@
-node_modules
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment Variables & Secrets (NEVER commit)
 .env
-dist
+.env.*
+!.env.example
+
+# Build & Deployment Outputs
+dist/
+build/
+.vercel/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Temporary Patch / Installer Scripts
+install-*.sh
+
+# macOS System Files
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editor / IDE Files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
