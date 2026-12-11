@@ -96,19 +96,32 @@ export default function App() {
     };
   }, []);
 
-  // Load the reader's MongoDB pass whenever the session changes
+  // Load the reader's MongoDB pass whenever the session changes.
+  // The API identifies the reader from the Supabase token, never from the URL or body.
   useEffect(() => {
     if (!user) { setPass(null); return undefined; }
     let off = false;
-    fetch(`${API}/api/passes/me/${user.id}?email=${encodeURIComponent(user.email || '')}`).then(async (r) => {
-      if (r.ok) return r.json();
-      const m = user.user_metadata || {};
-      if (r.status === 404 && m.name) {
-        const c = await fetch(`${API}/api/passes/unified`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: m.name, phone: m.phone, email: user.email, supabaseUid: user.id }) });
-        return c.ok ? c.json() : null;
-      }
-      return null;
-    }).then((p) => { if (!off && p) setPass(p); }).catch(() => {});
+    (async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) return;
+        const auth = { Authorization: `Bearer ${session.access_token}` };
+        let found = null;
+        const r = await fetch(`${API}/api/passes/me`, { headers: auth });
+        if (r.ok) {
+          found = await r.json();
+        } else if (r.status === 404 && user.user_metadata?.name) {
+          const m = user.user_metadata;
+          const c = await fetch(`${API}/api/passes/unified`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...auth },
+            body: JSON.stringify({ name: m.name, phone: m.phone, currentBook: m.currentBook }),
+          });
+          if (c.ok) found = await c.json();
+        }
+        if (!off && found) setPass(found);
+      } catch { /* API unreachable: leave the passport empty */ }
+    })();
     return () => { off = true; };
   }, [user]);
 

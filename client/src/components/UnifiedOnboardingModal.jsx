@@ -56,21 +56,27 @@ export default function UnifiedOnboardingModal({ isOpen, onClose, onPassIssued, 
         onClose();
         return;
       }
-      const { data, error } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { name: f.name, phone: f.phone } } });
+      const { data, error } = await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { name: f.name, phone: f.phone, currentBook: f.currentBook } } });
       if (error) throw error;
-      const uid = data.user?.id;
-      if (!uid) throw new Error('Sign-up did not return a user id.');
+      if (!data.user?.id) throw new Error('Sign-up did not return a user id.');
+      if (!data.session) {
+        // Email confirmation is on: the pass is issued on the first sign-in,
+        // once the API can verify who the reader is.
+        setMsg({ ok: true, t: 'Almost there. Confirm your email, then sign in and your pass will be issued.' });
+        setMode('signin');
+        return;
+      }
       const res = await fetch(`${API}/api/passes/unified`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: f.name, phone: f.phone, email: f.email, currentBook: f.currentBook, supabaseUid: uid, city: 'MUM', day: 'SU' }),
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
+        body: JSON.stringify({ name: f.name, phone: f.phone, currentBook: f.currentBook, city: 'MUM', day: 'SU' }),
       });
       const raw = await res.text();
       let pass;
-      try { pass = JSON.parse(raw); } catch { throw new Error(`Your login was created, but the pass server replied HTTP ${res.status} instead of JSON. Check the API is running on ${API} with /api/passes mounted, then sign in again.`); }
+      try { pass = JSON.parse(raw); } catch { throw new Error(`Your login was created, but the pass server replied HTTP ${res.status} instead of JSON.`); }
       if (!res.ok) throw new Error(pass.error || 'Could not issue your pass');
       onPassIssued?.(pass);
-      if (data.session) onClose();
-      else { setMsg({ ok: true, t: `Pass ${pass.accessionId} issued. Confirm your email, then sign in.` }); setMode('signin'); }
+      onClose();
     } catch (err) {
       setMsg({ ok: false, t: err.message });
     } finally {

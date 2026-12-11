@@ -1,90 +1,79 @@
 import { Router } from 'express';
 import ReaderPass from '../models/ReaderPass.js';
-import { generateAccessionId, isVipName } from '../utils/accessionEngine.js';
+import requireUser from '../middleware/requireUser.js';
+import { generateAccessionId, isVipEmail, VIP_ACCESSION_ID } from '../utils/accessionEngine.js';
+import { text, optionalText, PHONE_RE } from '../lib/validate.js';
 
 const router = Router();
 
-router.post('/unified', async (req, res) => {
-  const { name, phone, email, currentBook, supabaseUid, city, day } = req.body || {};
-  if (!name?.trim() || !supabaseUid) return res.status(400).json({ error: 'name and supabaseUid are required' });
-
-  const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-  try {
-    let existing = await ReaderPass.findOne({ supabaseUid });
-    if (!existing && normalizedEmail) {
-      existing = await ReaderPass.findOne({ email: normalizedEmail }).sort({ createdAt: 1 });
+/**
+ * The signed-in reader's pass. A pass issued earlier under the same verified
+ * email (e.g. before the account was re-created) is linked to this account.
+ * Identity comes from the verified token, never from the request.
+ */
+async function findOrLink(user) {
+  let pass = await ReaderPass.findOne({ supabaseUid: user.id });
+  if (!pass && user.email) {
+    pass = await ReaderPass.findOne({ email: user.email }).sort({ createdAt: 1 });
+    if (pass) {
+      pass.supabaseUid = user.id;
+      await pass.save();
     }
-
-    if (existing) {
-      let changed = false;
-      if (existing.supabaseUid !== supabaseUid) {
-        existing.supabaseUid = supabaseUid;
-        changed = true;
-      }
-      if (normalizedEmail && existing.email !== normalizedEmail) {
-        existing.email = normalizedEmail;
-        changed = true;
-      }
-      if (changed) await existing.save();
-      return res.json(existing);
-    }
-
-    for (let attempt = 0; attempt < 5; attempt++) {
-      try {
-        const accessionId = await generateAccessionId(name, city, day);
-        const pass = await ReaderPass.create({
-          accessionId,
-          supabaseUid,
-          name: name.trim(),
-          email: normalizedEmail || undefined,
-          phone,
-          currentBook: currentBook?.trim() || undefined,
-          isVip: isVipName(name),
-        });
-        return res.status(201).json(pass);
-      } catch (e) {
-        if (e.code === 11000 && e.keyPattern?.accessionId && !isVipName(name)) continue;
-        if (isVipName(name) && e.code === 11000) {
-          const vip = await ReaderPass.findOne({ accessionId: 'MUM-SA-5777' });
-          if (vip) {
-            if (vip.supabaseUid !== supabaseUid || (normalizedEmail && vip.email !== normalizedEmail)) {
-              vip.supabaseUid = supabaseUid;
-              if (normalizedEmail) vip.email = normalizedEmail;
-              await vip.save();
-            }
-            return res.json(vip);
-          }
-        }
-        if (e.code === 11000) return res.status(409).json({ error: 'A pass already exists for this reader' });
-        throw e;
-      }
-    }
-    return res.status(503).json({ error: 'Could not allocate an accession number, please retry' });
-  } catch (e) {
-    return res.status(500).json({ error: e.message });
   }
+  return pass;
+}
+
+router.post('/unified', requireUser, async (req, res) => {
+  const body = req.body || {};
+  const name = text(body.name, 80);
+  const phone = optionalText(body.phone, 20);
+  const currentBook = optionalText(body.currentBook, 120);
+  const city = typeof body.city === 'string' ? body.city : 'MUM';
+  const day = typeof body.day === 'string' ? body.day : 'SU';
+
+  if (!name) return res.status(400).json({ error: 'A name of up to 80 characters is required' });
+  if (phone === null || (phone && !PHONE_RE.test(phone))) return res.status(400).json({ error: 'Phone number looks invalid' });
+  if (currentBook === null) return res.status(400).json({ error: 'Current book is too long' });
+
+  const existing = await findOrLink(req.user);
+  if (existing) return res.json(existing);
+
+  const vip = isVipEmail(req.user.email);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const accessionId = await generateAccessionId(city, day, { vip });
+      const pass = await ReaderPass.create({
+        accessionId,
+        supabaseUid: req.user.id,
+        name,
+        email: req.user.email || undefined,
+        phone: phone || undefined,
+        currentBook: currentBook || undefined,
+        isVip: vip,
+      });
+      return res.status(201).json(pass);
+    } catch (e) {
+      if (e.code !== 11000) throw e;
+      if (vip) {
+        // The VIP pass already exists; this verified VIP email may take it over.
+        const held = await ReaderPass.findOne({ accessionId: VIP_ACCESSION_ID });
+        if (held) {
+          held.supabaseUid = req.user.id;
+          held.email = req.user.email;
+          await held.save();
+          return res.json(held);
+        }
+      }
+      if (e.keyPattern?.accessionId && !vip) continue;
+      return res.status(409).json({ error: 'A pass already exists for this reader' });
+    }
+  }
+  return res.status(503).json({ error: 'Could not allocate an accession number, please retry' });
 });
 
-router.get('/me/:uid', async (req, res) => {
-  try {
-    let pass = await ReaderPass.findOne({ supabaseUid: req.params.uid });
-
-    if (!pass) {
-      const email = typeof req.query.email === 'string' ? req.query.email.trim().toLowerCase() : '';
-      if (email) {
-        pass = await ReaderPass.findOne({ email }).sort({ createdAt: 1 });
-        if (pass) {
-          pass.supabaseUid = req.params.uid;
-          await pass.save();
-          console.log(`🔗 Linked Accession ID ${pass.accessionId} to real Supabase UID: ${req.params.uid}`);
-        }
-      }
-    }
-
-    return pass ? res.json(pass) : res.status(404).json({ error: 'No pass for this reader' });
-  } catch (e) {
-    return res.status(500).json({ error: e.message });
-  }
+router.get('/me', requireUser, async (req, res) => {
+  const pass = await findOrLink(req.user);
+  return pass ? res.json(pass) : res.status(404).json({ error: 'No pass for this reader' });
 });
 
 export default router;

@@ -2,15 +2,22 @@ import ReaderPass from '../models/ReaderPass.js';
 
 export const CITIES = ['MUM', 'BLR', 'PUN', 'DEL', 'CHE', 'KOL', 'HYD'];
 export const DAYS = ['SU', 'SA'];
-const VIP_NAME = /^\s*bhushan(\s+anand)?\s+ladgaonkar\s*$/i;
+export const VIP_ACCESSION_ID = 'MUM-SA-5777';
 const RESERVED_MAX = 0x32;
 const MIN = 0x33, MAX = 0xffff;
 
-export const isVipName = (name = '') => VIP_NAME.test(name);
+// The VIP pass belongs to a verified email address (VIP_EMAILS, comma separated),
+// never to a name anyone could type into a form.
+export const isVipEmail = (email = '') => (process.env.VIP_EMAILS || '')
+  .split(',')
+  .map((s) => s.trim().toLowerCase())
+  .filter(Boolean)
+  .includes(String(email).toLowerCase());
+
 export const isReserved = (day, hex) => day === 'SU' && parseInt(hex, 16) <= RESERVED_MAX;
 
-export async function generateAccessionId(name, city = 'MUM', day = 'SU') {
-  if (isVipName(name)) return 'MUM-SA-5777';
+export async function generateAccessionId(city = 'MUM', day = 'SU', { vip = false } = {}) {
+  if (vip) return VIP_ACCESSION_ID;
   const c = CITIES.includes(city) ? city : 'MUM';
   const d = DAYS.includes(day) ? day : 'SU';
   for (let i = 0; i < 50; i++) {
